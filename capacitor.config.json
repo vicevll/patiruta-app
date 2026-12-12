@@ -1,10 +1,12 @@
 {
-  "appId": "cl.hazlacondatos.salchipaseo",
-  "appName": "Guau Guau",
+  "appId": "cl.hazlacondatos.patiruta",
+  "appName": "Patiruta",
   "webDir": "www",
   "server": {
-    "url": "https://vicevll.github.io/salchipaseo/",
+    "url": "https://vicevll.github.io/patiruta/",
     "errorPath": "error.html",
-    "allowNavigation": ["vicevll.github.io"]
+    "allowNavigation": [
+      "vicevll.github.io"
+    ]
   }
 }

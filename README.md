@@ -1,6 +1,6 @@
-# Guau Guau · apps de iPhone y Android
+# Patiruta · apps de iPhone y Android
 
-Apps nativas (Capacitor) de Guau Guau. Cargan la web https://vicevll.github.io/salchipaseo/ y le suman:
+Apps nativas (Capacitor) de Patiruta. Cargan la web https://vicevll.github.io/patiruta/ y le suman:
 GPS con la pantalla apagada, recordatorios, botón "volver" de Android y, en iPhone, el paseo en la pantalla bloqueada y la isla dinámica.
 
 ## Cómo se compila
@@ -9,10 +9,10 @@ Todo lo hace GitHub Actions (pestaña **Actions → Compilar apps → Run workfl
 
 | Archivo | Para qué |
 |---|---|
-| `GuauGuau-N.ipa` | Instalar en tu iPhone con Sideloadly |
-| `GuauGuau-simulador-N.zip` | iPhone de prueba en el navegador (Appetize) |
-| `GuauGuau-android-N.apk` | Android de prueba (Appetize o emulador de Android Studio) |
-| `GuauGuau-N.aab` | El archivo que se sube a **Google Play** (aparece cuando están los secretos de la llave) |
+| `Patiruta-N.ipa` | Instalar en tu iPhone con Sideloadly |
+| `Patiruta-simulador-N.zip` | iPhone de prueba en el navegador (Appetize) |
+| `Patiruta-android-N.apk` | Android de prueba (Appetize o emulador de Android Studio) |
+| `Patiruta-N.aab` | El archivo que se sube a **Google Play** (aparece cuando están los secretos de la llave) |
 
 ## Secretos (Settings → Secrets and variables → Actions)
 

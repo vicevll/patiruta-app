@@ -1,7 +1,7 @@
 {
-  "name": "guauguau-apps",
+  "name": "patiruta-apps",
   "version": "1.0.0",
-  "description": "Apps iOS y Android (Capacitor) de Guau Guau (antes SalchiPaseo): GPS en segundo plano y avisos",
+  "description": "Apps iOS y Android (Capacitor) de Patiruta: GPS en segundo plano y avisos",
   "scripts": {
     "preparar-ios": "node scripts/preparar-ios.mjs",
     "preparar-android": "node scripts/preparar-android.mjs"
