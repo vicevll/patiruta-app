@@ -75,7 +75,7 @@ if (existsSync("icono.png")) {
   console.log(`Ícono y ${splashes.length} pantallas de carga: listos`);
 }
 
-// 5) GPS sin cortes con el ahorro de batería: plugin propio "Energia" (estado y permiso para funcionar sin restricciones)
+// 5) GPS sin cortes con el ahorro de batería: plugin propio "Energia" (estado y acceso a los ajustes de batería)
 const paquete = config.appId;
 const carpetaJava = join("android/app/src/main/java", ...paquete.split("."));
 writeFileSync(join(carpetaJava, "EnergiaPlugin.java"), `package ${paquete};
@@ -108,20 +108,21 @@ public class EnergiaPlugin extends Plugin {
         r.put("ahorroActivo", ahorro);
         r.put("gpsLimitado", ahorro && modoGps != 0);
         r.put("fabricante", Build.MANUFACTURER == null ? "" : Build.MANUFACTURER.toLowerCase());
+        r.put("sdk", Build.VERSION.SDK_INT);
+        r.put("modo", "ajustes");
         call.resolve(r);
     }
 
-    // Muestra el aviso de Android "¿Permitir que la app se ejecute siempre en segundo plano?"
+    // Abre los ajustes donde la persona elige "Sin restricciones" (Google Play no permite pedirlo
+    // con el aviso directo en apps de actividad física, así que no usamos REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).
+    // Android 12 o más: ficha de la app → Batería → Sin restricciones. Antes: lista de optimización de batería.
     @PluginMethod
     public void pedirSinRestricciones(PluginCall call) {
         String pkg = getContext().getPackageName();
-        try {
-            Intent i = new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + pkg));
-            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            getContext().startActivity(i);
-        } catch (Exception e) {
-            abrir(new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS));
-        }
+        boolean ok = Build.VERSION.SDK_INT >= 31
+            ? abrir(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + pkg)))
+            : abrir(new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS));
+        if (!ok) abrir(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + pkg)));
         call.resolve();
     }
 
@@ -132,8 +133,8 @@ public class EnergiaPlugin extends Plugin {
         call.resolve();
     }
 
-    private void abrir(Intent i) {
-        try { i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); getContext().startActivity(i); } catch (Exception ignored) {}
+    private boolean abrir(Intent i) {
+        try { i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); getContext().startActivity(i); return true; } catch (Exception ignored) { return false; }
     }
 }
 `);
@@ -157,13 +158,14 @@ if (!readFileSync(mainPath, "utf8").includes("registerPlugin(EnergiaPlugin.class
 const proguardPath = "android/app/proguard-rules.pro";
 const reglas = existsSync(proguardPath) ? readFileSync(proguardPath, "utf8") : "";
 if (!reglas.includes("EnergiaPlugin")) {
-  writeFileSync(proguardPath, reglas + `\n# Plugin propio de batería (Guau Guau)\n-keep class ${paquete}.EnergiaPlugin { *; }\n`);
+  writeFileSync(proguardPath, reglas + `\n# Plugin propio de batería (Patiruta)\n-keep class ${paquete}.EnergiaPlugin { *; }\n`);
 }
 man = readFileSync(manPath, "utf8");
 if (!man.includes("REQUEST_IGNORE_BATTERY_OPTIMIZATIONS")) {
+  // Política de Google Play: las apps de actividad física no pueden pedir este permiso.
+  // Lo quitamos aunque alguna librería lo agregue; la app abre los ajustes de batería en su lugar.
   man = man.replace("</manifest>",
-    "    <!-- App de seguimiento de actividad: pide funcionar sin restricciones de batería para no cortar el GPS del paseo -->\n" +
-    "    <uses-permission android:name=\"android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS\" />\n</manifest>");
+    "    <uses-permission android:name=\"android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS\" tools:node=\"remove\" />\n</manifest>");
   writeFileSync(manPath, man);
 }
 

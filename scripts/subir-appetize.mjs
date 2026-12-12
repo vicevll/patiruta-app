@@ -8,7 +8,7 @@ const [plataforma, archivo] = process.argv.slice(2);
 const token = process.env.APPETIZE_TOKEN;
 if (!token) { console.log("Sin APPETIZE_TOKEN: no se sube a Appetize."); process.exit(0); }
 const API = "https://api.appetize.io/v1/apps";
-const nota = `guauguau-${plataforma}`;
+const nota = `patiruta-${plataforma}`;
 const encabezados = { "X-API-KEY": token };
 
 // Busca la app que ya subimos antes (por su nota) para actualizarla y no cambiar el enlace

@@ -1,9 +1,9 @@
-// Actividad en vivo de Guau Guau (antes SalchiPaseo): el paseo en la pantalla bloqueada y en la isla dinámica.
+// Actividad en vivo de Patiruta: el paseo en la pantalla bloqueada y en la isla dinámica.
 // La usa scripts/preparar-ios.mjs al compilar en GitHub Actions; no necesitas correrla en tu PC.
 //
-//  1) prepararPlugin(): crea el plugin de Capacitor "salchi-live" (Swift + ActivityKit) y lo instala,
+//  1) prepararPlugin(): crea el plugin de Capacitor "patiruta-live" (Swift + ActivityKit) y lo instala,
 //     antes de generar el proyecto de Xcode, para que Capacitor lo registre solo.
-//  2) agregarWidget(config): crea la extensión de widget "SalchiLive" (SwiftUI) con las imágenes de
+//  2) agregarWidget(config): crea la extensión de widget "PatirutaLive" (SwiftUI) con las imágenes de
 //     Goku caminando y la agrega al proyecto de Xcode.
 import { writeFileSync, mkdirSync, existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -25,7 +25,7 @@ import Foundation
 
 // Debe llamarse igual y tener los mismos campos en la app y en la extensión.
 @available(iOS 16.1, *)
-public struct SalchiLiveAttributes: ActivityAttributes {
+public struct PatirutaLiveAttributes: ActivityAttributes {
     public struct ContentState: Codable, Hashable {
         public var inicio: Date      // inicio del paseo, corrido por el tiempo en pausa
         public var pausa: Date?      // desde cuándo está en pausa (nil si avanza)
@@ -66,10 +66,10 @@ import Capacitor
 import ActivityKit
 #endif
 
-@objc(SalchiLivePlugin)
-public class SalchiLivePlugin: CAPPlugin, CAPBridgedPlugin {
-    public let identifier = "SalchiLivePlugin"
-    public let jsName = "SalchiLive"
+@objc(PatirutaLivePlugin)
+public class PatirutaLivePlugin: CAPPlugin, CAPBridgedPlugin {
+    public let identifier = "PatirutaLivePlugin"
+    public let jsName = "PatirutaLive"
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "disponible", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "iniciar", returnType: CAPPluginReturnPromise),
@@ -82,7 +82,7 @@ public class SalchiLivePlugin: CAPPlugin, CAPBridgedPlugin {
         if #available(iOS 16.2, *) {
             call.resolve([
                 "disponible": ActivityAuthorizationInfo().areActivitiesEnabled,
-                "activa": !Activity<SalchiLiveAttributes>.activities.isEmpty
+                "activa": !Activity<PatirutaLiveAttributes>.activities.isEmpty
             ])
             return
         }
@@ -94,10 +94,10 @@ public class SalchiLivePlugin: CAPPlugin, CAPBridgedPlugin {
         #if canImport(ActivityKit)
         if #available(iOS 16.2, *) {
             let perro = call.getString("perro") ?? "tu perro"
-            let estado = SalchiLivePlugin.estado(call, terminado: false)
+            let estado = PatirutaLivePlugin.estado(call, terminado: false)
             Task {
                 var reutilizada = false
-                for actividad in Activity<SalchiLiveAttributes>.activities {
+                for actividad in Activity<PatirutaLiveAttributes>.activities {
                     if !reutilizada && actividad.activityState == .active && actividad.attributes.perro == perro {
                         await actividad.update(ActivityContent(state: estado, staleDate: nil))
                         reutilizada = true
@@ -110,12 +110,12 @@ public class SalchiLivePlugin: CAPPlugin, CAPBridgedPlugin {
                     return
                 }
                 guard ActivityAuthorizationInfo().areActivitiesEnabled else {
-                    call.reject("Las actividades en vivo están desactivadas para Guau Guau en Ajustes", "DESACTIVADAS")
+                    call.reject("Las actividades en vivo están desactivadas para Patiruta en Ajustes", "DESACTIVADAS")
                     return
                 }
                 do {
-                    _ = try Activity<SalchiLiveAttributes>.request(
-                        attributes: SalchiLiveAttributes(perro: perro),
+                    _ = try Activity<PatirutaLiveAttributes>.request(
+                        attributes: PatirutaLiveAttributes(perro: perro),
                         content: ActivityContent(state: estado, staleDate: nil),
                         pushType: nil)
                     call.resolve(["ok": true, "reutilizada": false])
@@ -132,9 +132,9 @@ public class SalchiLivePlugin: CAPPlugin, CAPBridgedPlugin {
     @objc func actualizar(_ call: CAPPluginCall) {
         #if canImport(ActivityKit)
         if #available(iOS 16.2, *) {
-            let estado = SalchiLivePlugin.estado(call, terminado: false)
+            let estado = PatirutaLivePlugin.estado(call, terminado: false)
             Task {
-                for actividad in Activity<SalchiLiveAttributes>.activities where actividad.activityState == .active {
+                for actividad in Activity<PatirutaLiveAttributes>.activities where actividad.activityState == .active {
                     await actividad.update(ActivityContent(state: estado, staleDate: nil))
                 }
                 call.resolve(["ok": true])
@@ -149,9 +149,9 @@ public class SalchiLivePlugin: CAPPlugin, CAPBridgedPlugin {
         #if canImport(ActivityKit)
         if #available(iOS 16.2, *) {
             let inmediato = call.getBool("inmediato") ?? false
-            let estado = SalchiLivePlugin.estado(call, terminado: true)
+            let estado = PatirutaLivePlugin.estado(call, terminado: true)
             Task {
-                for actividad in Activity<SalchiLiveAttributes>.activities {
+                for actividad in Activity<PatirutaLiveAttributes>.activities {
                     if inmediato {
                         await actividad.end(nil, dismissalPolicy: .immediate)
                     } else {
@@ -169,12 +169,12 @@ public class SalchiLivePlugin: CAPPlugin, CAPBridgedPlugin {
 
     #if canImport(ActivityKit)
     @available(iOS 16.2, *)
-    private static func estado(_ call: CAPPluginCall, terminado: Bool) -> SalchiLiveAttributes.ContentState {
+    private static func estado(_ call: CAPPluginCall, terminado: Bool) -> PatirutaLiveAttributes.ContentState {
         func fecha(_ clave: String) -> Date? {
             guard let ms = call.getDouble(clave) else { return nil }
             return Date(timeIntervalSince1970: ms / 1000)
         }
-        return SalchiLiveAttributes.ContentState(
+        return PatirutaLiveAttributes.ContentState(
             inicio: fecha("inicio") ?? Date(),
             pausa: fecha("pausa"),
             metros: call.getDouble("metros") ?? 0,
@@ -192,22 +192,22 @@ const PACKAGE_SWIFT = String.raw`// swift-tools-version: 5.9
 import PackageDescription
 
 let package = Package(
-    name: "SalchiLive",
+    name: "PatirutaLive",
     platforms: [.iOS(.v15)],
     products: [
-        .library(name: "SalchiLive", targets: ["SalchiLivePlugin"])
+        .library(name: "PatirutaLive", targets: ["PatirutaLivePlugin"])
     ],
     dependencies: [
         .package(url: "https://github.com/ionic-team/capacitor-swift-pm.git", from: "8.0.0")
     ],
     targets: [
         .target(
-            name: "SalchiLivePlugin",
+            name: "PatirutaLivePlugin",
             dependencies: [
                 .product(name: "Capacitor", package: "capacitor-swift-pm"),
                 .product(name: "Cordova", package: "capacitor-swift-pm")
             ],
-            path: "ios/Sources/SalchiLivePlugin")
+            path: "ios/Sources/PatirutaLivePlugin")
     ]
 )
 `;
@@ -219,7 +219,7 @@ const WIDGET_SWIFT = String.raw`import ActivityKit
 import SwiftUI
 import WidgetKit
 
-// Colores de Guau Guau
+// Colores de Patiruta
 enum Paleta {
     static let naranja = Color(red: 1.0, green: 0.42, blue: 0.102)       // #FF6B1A
     static let amarillo = Color(red: 1.0, green: 0.776, blue: 0.161)     // #FFC629
@@ -241,7 +241,7 @@ func textoDuracion(_ segundos: Int) -> String {
     return h > 0 ? String(format: "%d:%02d:%02d", h, m, r) : String(format: "%02d:%02d", m, r)
 }
 
-extension SalchiLiveAttributes.ContentState {
+extension PatirutaLiveAttributes.ContentState {
     var segundosMeta: Double { Double(max(1, metaMin)) * 60 }
     var finMeta: Date { inicio.addingTimeInterval(segundosMeta) }
     var transcurrido: Double {
@@ -264,7 +264,7 @@ struct ImagenGoku: View {
 }
 
 struct GokuCaminando: View {
-    let estado: SalchiLiveAttributes.ContentState
+    let estado: PatirutaLiveAttributes.ContentState
     var body: some View {
         ImagenGoku(nombre: estado.terminado ? "\(estado.raza)-cara" : "\(estado.raza)-paso-\(((estado.cuadro % 4) + 4) % 4)")
     }
@@ -281,7 +281,7 @@ struct CaraGoku: View {
 }
 
 struct Cronometro: View {
-    let estado: SalchiLiveAttributes.ContentState
+    let estado: PatirutaLiveAttributes.ContentState
     var body: some View {
         if estado.terminado {
             Text(textoDuracion(estado.segundos))
@@ -293,7 +293,7 @@ struct Cronometro: View {
 }
 
 struct Carril: View {
-    let estado: SalchiLiveAttributes.ContentState
+    let estado: PatirutaLiveAttributes.ContentState
     let perro: String
 
     var body: some View {
@@ -333,7 +333,7 @@ struct Carril: View {
 }
 
 struct VistaBloqueo: View {
-    let contexto: ActivityViewContext<SalchiLiveAttributes>
+    let contexto: ActivityViewContext<PatirutaLiveAttributes>
 
     var body: some View {
         HStack(alignment: .center, spacing: 12) {
@@ -368,9 +368,9 @@ struct VistaBloqueo: View {
     }
 }
 
-struct SalchiLiveActividad: Widget {
+struct PatirutaLiveActividad: Widget {
     var body: some WidgetConfiguration {
-        ActivityConfiguration(for: SalchiLiveAttributes.self) { contexto in
+        ActivityConfiguration(for: PatirutaLiveAttributes.self) { contexto in
             VistaBloqueo(contexto: contexto)
                 .activityBackgroundTint(Paleta.cieloArriba)
                 .activitySystemActionForegroundColor(.white)
@@ -413,9 +413,9 @@ struct SalchiLiveActividad: Widget {
 }
 
 @main
-struct SalchiLiveBundle: WidgetBundle {
+struct PatirutaLiveBundle: WidgetBundle {
     var body: some Widget {
-        SalchiLiveActividad()
+        PatirutaLiveActividad()
     }
 }
 `;
@@ -427,7 +427,7 @@ const INFO_PLIST = `<?xml version="1.0" encoding="UTF-8"?>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>es</string>
 	<key>CFBundleDisplayName</key>
-	<string>Guau Guau</string>
+	<string>Patiruta</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -459,15 +459,15 @@ const RUBY = String.raw`require 'xcodeproj'
 app_id = ARGV[0] or abort('Falta el appId')
 proyecto = Xcodeproj::Project.open('ios/App/App.xcodeproj')
 app = proyecto.targets.find { |t| t.name == 'App' } or abort('No encontré el target App')
-if proyecto.targets.any? { |t| t.name == 'SalchiLive' }
-  puts 'La extensión SalchiLive ya estaba en el proyecto'
+if proyecto.targets.any? { |t| t.name == 'PatirutaLive' }
+  puts 'La extensión PatirutaLive ya estaba en el proyecto'
   exit 0
 end
 
-ext = proyecto.new_target(:app_extension, 'SalchiLive', :ios, '16.2', proyecto.products_group, :swift)
+ext = proyecto.new_target(:app_extension, 'PatirutaLive', :ios, '16.2', proyecto.products_group, :swift)
 
-grupo = proyecto.main_group.new_group('SalchiLive', 'SalchiLive')
-Dir.children('ios/App/SalchiLive').sort.each do |nombre|
+grupo = proyecto.main_group.new_group('PatirutaLive', 'PatirutaLive')
+Dir.children('ios/App/PatirutaLive').sort.each do |nombre|
   ref = grupo.new_reference(nombre)
   case File.extname(nombre)
   when '.swift' then ext.source_build_phase.add_file_reference(ref, true)
@@ -480,7 +480,7 @@ ext.build_configurations.each do |c|
   b = c.build_settings
   b['PRODUCT_NAME'] = '$(TARGET_NAME)'
   b['PRODUCT_BUNDLE_IDENTIFIER'] = "#{app_id}.live"
-  b['INFOPLIST_FILE'] = 'SalchiLive/Info.plist'
+  b['INFOPLIST_FILE'] = 'PatirutaLive/Info.plist'
   b['GENERATE_INFOPLIST_FILE'] = 'NO'
   b['IPHONEOS_DEPLOYMENT_TARGET'] = '16.2'
   b['SWIFT_VERSION'] = '5.0'
@@ -501,24 +501,24 @@ archivo = fase.add_file_reference(ext.product_reference, true)
 archivo.settings = { 'ATTRIBUTES' => ['RemoveHeadersOnCopy'] }
 
 proyecto.save
-puts "Extensión SalchiLive agregada (#{app_id}.live)"
+puts "Extensión PatirutaLive agregada (#{app_id}.live)"
 `;
 
 /* ------------------------------------------------------------------------------------------ */
 
 export function prepararPlugin() {
-  const base = "plugins/salchi-live";
+  const base = "plugins/patiruta-live";
   escribir(join(base, "package.json"), JSON.stringify({
-    name: "salchi-live",
+    name: "patiruta-live",
     version: "1.0.0",
-    description: "Actividad en vivo de Guau Guau (pantalla bloqueada e isla dinámica)",
+    description: "Actividad en vivo de Patiruta (pantalla bloqueada e isla dinámica)",
     private: true,
     license: "MIT",
     capacitor: { ios: { src: "ios" } }
   }, null, 2) + "\n");
   escribir(join(base, "Package.swift"), PACKAGE_SWIFT);
-  escribir(join(base, "ios/Sources/SalchiLivePlugin/SalchiLivePlugin.swift"), PLUGIN_SWIFT);
-  escribir(join(base, "ios/Sources/SalchiLivePlugin/SalchiLiveAttributes.swift"), ATRIBUTOS_SWIFT);
+  escribir(join(base, "ios/Sources/PatirutaLivePlugin/PatirutaLivePlugin.swift"), PLUGIN_SWIFT);
+  escribir(join(base, "ios/Sources/PatirutaLivePlugin/PatirutaLiveAttributes.swift"), ATRIBUTOS_SWIFT);
   run(`npm install --no-audit --no-fund ./${base}`);
   console.log("Plugin de la actividad en vivo: listo");
 }
@@ -569,13 +569,13 @@ function asegurarXcodeproj() {
 }
 
 export async function agregarWidget(config) {
-  const dir = "ios/App/SalchiLive";
-  escribir(join(dir, "SalchiLiveWidget.swift"), WIDGET_SWIFT);
-  escribir(join(dir, "SalchiLiveAttributes.swift"), ATRIBUTOS_SWIFT);
+  const dir = "ios/App/PatirutaLive";
+  escribir(join(dir, "PatirutaLiveWidget.swift"), WIDGET_SWIFT);
+  escribir(join(dir, "PatirutaLiveAttributes.swift"), ATRIBUTOS_SWIFT);
   escribir(join(dir, "Info.plist"), INFO_PLIST);
   await crearImagenes(dir, config);
   asegurarXcodeproj();
-  const script = join(tmpdir(), "agregar-widget-salchilive.rb");
+  const script = join(tmpdir(), "agregar-widget-patirutalive.rb");
   writeFileSync(script, RUBY);
   run(`ruby "${script}" "${config.appId}"`);
 }
