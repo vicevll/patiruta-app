@@ -1,6 +1,6 @@
 # Patiruta · apps de iPhone y Android
 
-Apps nativas (Capacitor) de Patiruta. Cargan la web https://vicevll.github.io/patiruta/ y le suman:
+Apps nativas (Capacitor) de Patiruta. Cargan la web https://patiruta.xyz/ (publicada en Vercel) y le suman:
 GPS con la pantalla apagada, recordatorios, botón "volver" de Android y, en iPhone, el paseo en la pantalla bloqueada y la isla dinámica.
 
 ## Cómo se compila

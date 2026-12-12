@@ -3,10 +3,11 @@
   "appName": "Patiruta",
   "webDir": "www",
   "server": {
-    "url": "https://vicevll.github.io/patiruta/",
+    "url": "https://patiruta.xyz/",
     "errorPath": "error.html",
     "allowNavigation": [
-      "vicevll.github.io"
+      "patiruta.xyz",
+      "www.patiruta.xyz"
     ]
   }
 }
