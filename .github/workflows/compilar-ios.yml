@@ -3,10 +3,10 @@ name: Compilar apps (iPhone y Android)
 # Se ejecuta a mano (pestaña Actions → "Compilar apps" → Run workflow)
 # o automáticamente cuando subes cambios a la rama main.
 # Entrega:
-#  · GuauGuau-N.ipa            → para instalar en tu iPhone con Sideloadly
-#  · GuauGuau-simulador-N.zip  → iPhone de prueba en el navegador (Appetize)
-#  · GuauGuau-android-N.apk    → Android de prueba (Appetize o emulador de Android Studio)
-#  · GuauGuau-N.aab            → para subir a Google Play (solo si agregaste la llave en Secrets)
+#  · Patiruta-N.ipa             → para instalar en tu iPhone con Sideloadly
+#  · Patiruta-simulador-N.zip   → iPhone de prueba en el navegador (Appetize)
+#  · Patiruta-android-N.apk     → Android de prueba (Appetize o emulador de Android Studio)
+#  · Patiruta-N.aab             → para subir a Google Play (solo si agregaste la llave en Secrets)
 # Si agregas el secreto APPETIZE_TOKEN, sube solas las versiones de prueba a Appetize.
 on:
   workflow_dispatch:
@@ -150,11 +150,14 @@ jobs:
           CLAVE_LLAVE: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
           echo "$LLAVE_PLAY" | base64 --decode > "$RUNNER_TEMP/llave.jks"
+          # El nombre (alias) de la llave se lee de la misma llave
+          ALIAS=$(keytool -list -keystore "$RUNNER_TEMP/llave.jks" -storepass "$CLAVE_LLAVE" 2>/dev/null | grep "PrivateKeyEntry" | head -1 | cut -d, -f1)
+          if [ -z "$ALIAS" ]; then echo "No pude abrir la llave: revisa los secretos ANDROID_KEYSTORE_BASE64 y ANDROID_KEYSTORE_PASSWORD"; rm -f "$RUNNER_TEMP/llave.jks"; exit 1; fi
           cd android
           ./gradlew bundleRelease --no-daemon \
             -Pandroid.injected.signing.store.file="$RUNNER_TEMP/llave.jks" \
             -Pandroid.injected.signing.store.password="$CLAVE_LLAVE" \
-            -Pandroid.injected.signing.key.alias=guauguau \
+            -Pandroid.injected.signing.key.alias="$ALIAS" \
             -Pandroid.injected.signing.key.password="$CLAVE_LLAVE"
           cd ..
           rm -f "$RUNNER_TEMP/llave.jks"
